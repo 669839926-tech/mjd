@@ -29,6 +29,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 type TrainingColor = 'red' | 'yellow' | 'blue' | 'green';
@@ -352,14 +353,33 @@ export default function AgilityLightApp() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <Label className="text-sm font-bold uppercase tracking-wider">闪烁间隔 (秒)</Label>
-                    <span className="text-primary font-mono font-bold text-lg">{settings.interval.toFixed(1)}s</span>
+                    <div className="flex items-center gap-2">
+                      <Input 
+                        type="number" 
+                        value={settings.interval}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value);
+                          if (!isNaN(val)) setSettings(s => ({ ...s, interval: val }));
+                        }}
+                        className="w-20 bg-white/5 border-white/10 text-primary font-mono font-bold text-right"
+                        step="0.1"
+                        min="0.5"
+                        max="5.0"
+                      />
+                      <span className="text-white/30 text-xs font-bold uppercase">s</span>
+                    </div>
                   </div>
                   <Slider 
                     value={[settings.interval]} 
                     min={0.5} 
                     max={5.0} 
                     step={0.1}
-                    onValueChange={(v) => setSettings(s => ({ ...s, interval: v[0] }))}
+                    onValueChange={(v) => {
+                      const val = Array.isArray(v) ? v[0] : v;
+                      if (typeof val === 'number') {
+                        setSettings(s => ({ ...s, interval: val }));
+                      }
+                    }}
                     className="py-2"
                   />
                   <div className="flex justify-between text-[10px] text-white/30 font-bold uppercase">
@@ -372,7 +392,24 @@ export default function AgilityLightApp() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <Label className="text-sm font-bold uppercase tracking-wider">训练时长 (秒)</Label>
-                    <span className="text-primary font-mono font-bold text-lg">{settings.duration}s</span>
+                    <div className="flex items-center gap-2">
+                      <Input 
+                        type="number" 
+                        value={settings.duration}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value);
+                          if (!isNaN(val)) {
+                            setSettings(s => ({ ...s, duration: val }));
+                            if (!isRunning) setTimeLeft(val);
+                          }
+                        }}
+                        className="w-20 bg-white/5 border-white/10 text-primary font-mono font-bold text-right"
+                        step="10"
+                        min="10"
+                        max="600"
+                      />
+                      <span className="text-white/30 text-xs font-bold uppercase">s</span>
+                    </div>
                   </div>
                   <Slider 
                     value={[settings.duration]} 
@@ -380,8 +417,11 @@ export default function AgilityLightApp() {
                     max={600} 
                     step={10}
                     onValueChange={(v) => {
-                      setSettings(s => ({ ...s, duration: v[0] }));
-                      if (!isRunning) setTimeLeft(v[0]);
+                      const val = Array.isArray(v) ? v[0] : v;
+                      if (typeof val === 'number') {
+                        setSettings(s => ({ ...s, duration: val }));
+                        if (!isRunning) setTimeLeft(val);
+                      }
                     }}
                     className="py-2"
                   />
